@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selamat Ulang Tahun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF5E4;
+    --cream-deep: #FCE8CC;
+    --pink: #F7B5C6;
+    --pink-deep: #D9578A;
+    --ink: #5B2A40;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Nunito", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background-image: radial-gradient(var(--pink) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    background-position: 0 0;
+  }
+  .card {
+    width: 100%; max-width: 440px; min-height: 480px;
+    background: var(--cream);
+    border: 3px dashed var(--pink-deep);
+    border-radius: 28px;
+    padding: 36px 28px 28px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    box-shadow: 8px 8px 0 var(--pink);
+  }
+  .hidden { display: none !important; }
+  h1 {
+    font-family: "Gaegu", cursive;
+    font-size: clamp(2.6rem, 11vw, 3.6rem);
+    line-height: 1.05; margin: 0; color: var(--pink-deep);
+  }
+  .emoji { font-size: 3.2rem; }
+  .sub { font-size: 1.05rem; margin: 0; line-height: 1.6; }
+  .message {
+    font-family: "Gaegu", cursive; font-size: 1.7rem; line-height: 1.35;
+    margin: 0; min-height: 9.5rem; display: flex; align-items: center; justify-content: center;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .message.out { opacity: 0; transform: translateY(8px); }
+  .dots { display: flex; gap: 8px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--cream-deep); border: 2px solid var(--pink-deep); }
+  .dots span.on { background: var(--pink-deep); }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; color: #fff;
+    background: var(--pink-deep); border: 0; border-radius: 999px;
+    padding: 14px 30px; font-size: 1.05rem;
+    box-shadow: 0 4px 0 #A83A66;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #A83A66; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .music { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .music button {
+    background: var(--cream); color: var(--ink); border: 2px solid var(--pink-deep);
+    box-shadow: none; padding: 8px 16px; font-size: .9rem;
+  }
+  .music button.active { background: var(--pink); }
+  .music button:active { transform: none; }
+  .heart {
+    position: fixed; bottom: -30px; pointer-events: none; font-size: 1.4rem;
+    animation: rise 5s linear forwards;
+  }
+  @keyframes rise { to { transform: translateY(-110vh) rotate(20deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .heart { display: none; }
+    .message { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+
+  <!-- LAYAR PEMBUKA -->
+  <section id="intro" style="display:contents">
+    <div class="emoji" aria-hidden="true">🎂</div>
+    <h1 id="introTitle"></h1>
+    <p class="sub" id="introSub"></p>
+    <button id="openBtn">Buka kejutan</button>
+  </section>
+
+  <!-- LAYAR UTAMA -->
+  <section id="main" class="hidden" style="display:contents">
+    <h1 id="mainTitle"></h1>
+    <p class="message" id="message" aria-live="polite"></p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button id="nextBtn">Lanjut</button>
+    <div class="music">
+      <button id="song1" class="active">Lagu ulang tahun</button>
+      <button id="song2">Lagu spesial</button>
+    </div>
+  </section>
+
+</main>
+
+<audio id="audio1" src="audio/lagu1.mp3" loop preload="auto"></audio>
+<audio id="audio2" src="audio/lagu2.mp3" loop preload="auto"></audio>
+
+<script>
+  /* =====================================================
+     BAGIAN YANG BISA KAMU GANTI
+     ===================================================== */
+  const NAMA = "ANTAS";
+
+  const INTRO_JUDUL = "Ada kejutan buat " + NAMA;
+  const INTRO_SUB   = "Nyalakan suaranya ya.";
+
+  const JUDUL_UTAMA = "Selamat ulang tahun, " + NAMA + "!";
+
+  // Kata-kata yang muncul satu per satu tiap tombol ditekan
+  const PESAN = [
+    "Selamat ulang tahun! Semoga hari ini penuh tawa.",
+    "ciee ultah wkwkwk, mauka dlu serius hehehe..",
+    "izinkan gua memberikan hadiah terakhir (ucapan ulang tahun) dari seorang pria yang pernah 2 kali jatuh cinta kepada mupertama saat zaman SMP, dan kedua pada saat sekarang.",
+    "pernah ko dengar nda kutipan kata ini? 'manusia akan hidup dengan manusia lain yang ia sebut cinta. tapi, beberapa akan hidup dengan manusia lain yang ia sebut sebagai takdir.' hari ini akan ku sampaikan bahwa mungkin di dunia yang luas ini kita memang cuman di takdirkan sebagai teman dan senangka walaupun cuman sebatas teman.",
+    "setelah mengetahui kalau sudah ada seseorang yang berada di sampingmu dan bisa membuat mu tersenyum, ikut ma juga senang. jadilah pribadi yang baik antass, pribadi yang selalu akan ku kagumi, dan pribadi yang akan selalu membawa kebahagiaan.",
+    "btw kata Rangga raja dari 3726 mdpl, 'di bumi selalu ada seseorang yang hanya bisa di kagumi, bukan dimiliki'",
+    "dan di storyku 'bukan gua yah an?' konteks an disitu 'antas'. makasihh yahh selalu menjadi motivasi ku dalam 6 bulan terakhir ini.",
+    "sekali lagi makasih dan HAPPY BIRTHDAY ANTASS"
+  ];
+
+  const TEKS_TOMBOL = "Lanjut";
+  const TEKS_TOMBOL_TERAKHIR = "Baca dari awal";
+  /* ===================================================== */
+
+  const $ = id => document.getElementById(id);
+  const audio1 = $("audio1"), audio2 = $("audio2");
+  let index = 0;
+
+  $("introTitle").textContent = INTRO_JUDUL;
+  $("introSub").textContent = INTRO_SUB;
+  $("mainTitle").textContent = JUDUL_UTAMA;
+
+  // titik penanda progres
+  PESAN.forEach(() => $("dots").appendChild(document.createElement("span")));
+
+  function show(i, animate) {
+    const el = $("message");
+    const apply = () => {
+      el.textContent = PESAN[i];
+      [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n <= i));
+      $("nextBtn").textContent = i === PESAN.length - 1 ? TEKS_TOMBOL_TERAKHIR : TEKS_TOMBOL;
+      el.classList.remove("out");
+    };
+    if (!animate) return apply();
+    el.classList.add("out");
+    setTimeout(apply, 350);
+  }
+
+  function hearts() {
+    const icons = ["💗", "🌸", "💖", "🎀"];
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = icons[Math.floor(Math.random() * icons.length)];
+      h.style.left = Math.random() * 95 + "vw";
+      h.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 6000);
+    }
+  }
+
+  function playSong(n) {
+    const on = n === 1 ? audio1 : audio2;
+    const off = n === 1 ? audio2 : audio1;
+    off.pause();
+    on.play().catch(() => {});
+    $("song1").classList.toggle("active", n === 1);
+    $("song2").classList.toggle("active", n === 2);
+  }
+
+  $("openBtn").addEventListener("click", () => {
+    $("intro").classList.add("hidden");
+    $("main").classList.remove("hidden");
+    show(0, false);
+    playSong(1);   // browser baru mengizinkan suara setelah ada ketukan
+    hearts();
+  });
+
+  $("nextBtn").addEventListener("click", () => {
+    index = (index + 1) % PESAN.length;
+    show(index, true);
+    hearts();
+  });
+
+  $("song1").addEventListener("click", () => playSong(1));
+  $("song2").addEventListener("click", () => playSong(2));
+</script>
+</body>
+</html>
