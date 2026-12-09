@@ -17,19 +17,20 @@
     box-sizing: border-box;
   }
   *, *::before, *::after { box-sizing: inherit; }
-  html, body { height: 100%; margin: 0; }
+  html, body { margin: 0; }
   body {
     background: var(--cream);
     color: var(--ink);
     font-family: "Nunito", system-ui, sans-serif;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    min-height: 100vh; min-height: 100dvh;
     padding: 20px;
     background-image: radial-gradient(var(--pink) 1.5px, transparent 1.5px);
     background-size: 28px 28px;
     background-position: 0 0;
   }
   .card {
-    width: 100%; max-width: 440px; min-height: 480px;
+    width: 100%; max-width: 440px; min-height: 480px; margin: auto;
     background: var(--cream);
     border: 3px dashed var(--pink-deep);
     border-radius: 28px;
@@ -47,8 +48,8 @@
   .emoji { font-size: 3.2rem; }
   .sub { font-size: 1.05rem; margin: 0; line-height: 1.6; }
   .message {
-    font-family: "Gaegu", cursive; font-size: 1.7rem; line-height: 1.35;
-    margin: 0; min-height: 9.5rem; display: flex; align-items: center; justify-content: center;
+    font-family: "Gaegu", cursive; font-size: clamp(1.2rem, 5.2vw, 1.55rem); line-height: 1.4;
+    margin: 0; min-height: 7rem; display: flex; align-items: center; justify-content: center;
     transition: opacity .35s ease, transform .35s ease;
   }
   .message.out { opacity: 0; transform: translateY(8px); }
@@ -126,13 +127,17 @@
   const PESAN = [
     "Selamat ulang tahun! Semoga hari ini penuh tawa.",
     "ciee ultah wkwkwk, mauka dlu serius hehehe..",
-    "izinkan gua memberikan hadiah terakhir (ucapan ulang tahun) dari seorang pria yang pernah 2 kali jatuh cinta kepada mupertama saat zaman SMP, dan kedua pada saat sekarang.",
+    "izinkan gua memberikan hadiah terakhir (ucapan ulang tahun) dari seorang pria yang pernah 2 kali jatuh cinta kepada mu, pertama saat zaman SMP, dan kedua pada saat sekarang.",
     "pernah ko dengar nda kutipan kata ini? 'manusia akan hidup dengan manusia lain yang ia sebut cinta. tapi, beberapa akan hidup dengan manusia lain yang ia sebut sebagai takdir.' hari ini akan ku sampaikan bahwa mungkin di dunia yang luas ini kita memang cuman di takdirkan sebagai teman dan senangka walaupun cuman sebatas teman.",
     "setelah mengetahui kalau sudah ada seseorang yang berada di sampingmu dan bisa membuat mu tersenyum, ikut ma juga senang. jadilah pribadi yang baik antass, pribadi yang selalu akan ku kagumi, dan pribadi yang akan selalu membawa kebahagiaan.",
     "btw kata Rangga raja dari 3726 mdpl, 'di bumi selalu ada seseorang yang hanya bisa di kagumi, bukan dimiliki'",
     "dan di storyku 'bukan gua yah an?' konteks an disitu 'antas'. makasihh yahh selalu menjadi motivasi ku dalam 6 bulan terakhir ini.",
     "sekali lagi makasih dan HAPPY BIRTHDAY ANTASS"
   ];
+
+  // Lagu berganti ke lagu kamu saat pesan nomor ini muncul
+  // (0 = pesan pertama, 1 = pesan kedua, dst). Ubah angkanya kalau mau lebih lambat.
+  const GANTI_LAGU_DI = 1;
 
   const TEKS_TOMBOL = "Lanjut";
   const TEKS_TOMBOL_TERAKHIR = "Baca dari awal";
@@ -141,6 +146,7 @@
   const $ = id => document.getElementById(id);
   const audio1 = $("audio1"), audio2 = $("audio2");
   let index = 0;
+  let sudahGanti = false;
 
   $("introTitle").textContent = INTRO_JUDUL;
   $("introSub").textContent = INTRO_SUB;
@@ -195,6 +201,11 @@
   $("nextBtn").addEventListener("click", () => {
     index = (index + 1) % PESAN.length;
     show(index, true);
+    if (index === GANTI_LAGU_DI && !sudahGanti) {
+      sudahGanti = true;
+      audio2.currentTime = 0;
+      playSong(2);
+    }
     hearts();
   });
 
