@@ -25,11 +25,13 @@
     display: flex;
     min-height: 100vh; min-height: 100dvh;
     padding: 20px;
+    overflow-x: hidden;
     background-image: radial-gradient(var(--pink) 1.5px, transparent 1.5px);
     background-size: 28px 28px;
     background-position: 0 0;
   }
   .card {
+    position: relative; z-index: 1;
     width: 100%; max-width: 440px; min-height: 480px; margin: auto;
     background: var(--cream);
     border: 3px dashed var(--pink-deep);
@@ -73,17 +75,107 @@
   .music button.active { background: var(--pink); }
   .music button:active { transform: none; }
   .heart {
-    position: fixed; bottom: -30px; pointer-events: none; font-size: 1.4rem;
+    position: fixed; bottom: -30px; pointer-events: none; font-size: 1.4rem; z-index: 4;
     animation: rise 5s linear forwards;
   }
   @keyframes rise { to { transform: translateY(-110vh) rotate(20deg); opacity: 0; } }
+
+  /* ---------- BONEKA BERUANG PINK TERBANG ---------- */
+  .bear {
+    position: fixed; top: 0; left: 0; z-index: 4; pointer-events: none;
+    width: clamp(72px, 20vw, 96px);
+    animation: fly 24s ease-in-out infinite;
+  }
+  .bear .bob { animation: bob 2.4s ease-in-out infinite; }
+  .bear .spin { transform-origin: 50% 55%; }
+  .bear.wow .spin { animation: flip .9s ease-in-out; }
+  .bear svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .wing { transform-box: fill-box; transform-origin: 90% 60%; animation: flap .35s ease-in-out infinite alternate; }
+  .wing.r { transform-origin: 10% 60%; animation-direction: alternate-reverse; }
+  @keyframes fly {
+    0%   { transform: translate(4vw, 12vh); }
+    22%  { transform: translate(68vw, 6vh); }
+    45%  { transform: translate(78vw, 52vh); }
+    68%  { transform: translate(40vw, 72vh); }
+    85%  { transform: translate(6vw, 58vh); }
+    100% { transform: translate(4vw, 12vh); }
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(-8px) rotate(-5deg); } 50% { transform: translateY(8px) rotate(5deg); } }
+  @keyframes flap { from { transform: rotate(-14deg) scaleX(.9); } to { transform: rotate(16deg) scaleX(1); } }
+  @keyframes flip { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+
+  /* ---------- TULIP MEKAR ---------- */
+  .tulip {
+    position: fixed; bottom: -2px; z-index: 3; pointer-events: none;
+    transition: opacity .8s ease;
+  }
+  .tulip.fade { opacity: 0; }
+  .tulip svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tulip .stem, .tulip .leaf, .tulip .head { transform-box: fill-box; }
+  .tulip .stem { transform-origin: 50% 100%; animation: grow .9s cubic-bezier(.2, .8, .3, 1) both; }
+  .tulip .leaf { transform-origin: 50% 100%; animation: grow .7s .35s cubic-bezier(.2, .8, .3, 1) both; }
+  .tulip .head { transform-origin: 50% 100%; animation: bloom .8s .75s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .tulip .sway { transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes bloom { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
   @media (prefers-reduced-motion: reduce) {
     .heart { display: none; }
     .message { transition: none; }
+    .bear, .bear .bob, .wing, .bear.wow .spin { animation: none; }
+    .bear { transform: translate(calc(100vw - 110px), 10vh); }
+    .tulip .stem, .tulip .leaf, .tulip .head, .tulip .sway { animation: none; }
   }
 </style>
 </head>
 <body>
+
+<!-- BONEKA BERUANG PINK -->
+<div class="bear" id="bear" aria-hidden="true">
+  <div class="bob">
+    <div class="spin">
+      <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- sayap -->
+        <g fill="#FFFFFF" stroke="#D9578A" stroke-width="2.5">
+          <ellipse class="wing" cx="14" cy="78" rx="20" ry="11" transform="rotate(-25 14 78)"/>
+          <ellipse class="wing r" cx="86" cy="78" rx="20" ry="11" transform="rotate(25 86 78)"/>
+        </g>
+        <!-- badan -->
+        <ellipse cx="50" cy="92" rx="25" ry="22" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <ellipse cx="50" cy="96" rx="14" ry="12" fill="#FFE3EB"/>
+        <!-- kaki -->
+        <ellipse cx="34" cy="112" rx="10" ry="7" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <ellipse cx="66" cy="112" rx="10" ry="7" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <!-- tangan -->
+        <ellipse cx="22" cy="84" rx="8" ry="12" fill="#F7B5C6" stroke="#D9578A" stroke-width="3" transform="rotate(30 22 84)"/>
+        <ellipse cx="78" cy="84" rx="8" ry="12" fill="#F7B5C6" stroke="#D9578A" stroke-width="3" transform="rotate(-30 78 84)"/>
+        <!-- telinga -->
+        <circle cx="24" cy="18" r="13" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <circle cx="76" cy="18" r="13" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <circle cx="24" cy="18" r="6" fill="#FFE3EB"/>
+        <circle cx="76" cy="18" r="6" fill="#FFE3EB"/>
+        <!-- kepala -->
+        <circle cx="50" cy="46" r="32" fill="#F7B5C6" stroke="#D9578A" stroke-width="3"/>
+        <ellipse cx="50" cy="58" rx="14" ry="10" fill="#FFE3EB"/>
+        <ellipse cx="50" cy="54" rx="5" ry="3.6" fill="#5B2A40"/>
+        <path d="M44 62 Q50 68 56 62" fill="none" stroke="#5B2A40" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="37" cy="42" r="4.2" fill="#5B2A40"/>
+        <circle cx="63" cy="42" r="4.2" fill="#5B2A40"/>
+        <circle cx="38.4" cy="40.6" r="1.4" fill="#fff"/>
+        <circle cx="64.4" cy="40.6" r="1.4" fill="#fff"/>
+        <circle cx="29" cy="54" r="5" fill="#D9578A" opacity=".35"/>
+        <circle cx="71" cy="54" r="5" fill="#D9578A" opacity=".35"/>
+        <!-- pita -->
+        <path d="M50 79 L38 72 L38 86 Z M50 79 L62 72 L62 86 Z" fill="#D9578A" stroke="#A83A66" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="50" cy="79" r="4" fill="#A83A66"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- tulip akan muncul di sini -->
+<div id="garden" aria-hidden="true"></div>
 
 <main class="card">
 
@@ -141,6 +233,10 @@
 
   const TEKS_TOMBOL = "Lanjut";
   const TEKS_TOMBOL_TERAKHIR = "Baca dari awal";
+
+  // Jumlah tulip yang mekar tiap tombol ditekan, dan batas maksimal di layar
+  const TULIP_PER_KLIK = 3;
+  const TULIP_MAKS = 14;
   /* ===================================================== */
 
   const $ = id => document.getElementById(id);
@@ -181,6 +277,63 @@
     }
   }
 
+  /* ---------- Tulip ---------- */
+  const WARNA_TULIP = [
+    ["#F48FB1", "#D9578A"],
+    ["#FFD1DC", "#F7A1BC"],
+    ["#FF9AA2", "#E5566D"],
+    ["#FFE08A", "#F4B942"],
+    ["#D5B8F5", "#9B6FD6"]
+  ];
+
+  function tulipSVG(sisi, tengah) {
+    return `
+    <svg viewBox="0 0 60 140" xmlns="http://www.w3.org/2000/svg">
+      <g class="sway">
+        <path class="stem" d="M30 140 L30 58" stroke="#5E9E5A" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path class="leaf" d="M30 134 Q6 118 8 90 Q28 104 30 134 Z" fill="#7CBF76"/>
+        <path class="leaf" d="M30 128 Q54 114 52 88 Q32 100 30 128 Z" fill="#6AAE65"/>
+        <g class="head">
+          <path d="M30 62 Q10 58 11 36 Q11 22 18 14 Q29 24 30 62 Z" fill="${sisi}"/>
+          <path d="M30 62 Q50 58 49 36 Q49 22 42 14 Q31 24 30 62 Z" fill="${sisi}"/>
+          <path d="M30 64 Q19 40 30 10 Q41 40 30 64 Z" fill="${tengah}"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  function bloom(n) {
+    const kebun = $("garden");
+    for (let i = 0; i < n; i++) {
+      const [sisi, tengah] = WARNA_TULIP[Math.floor(Math.random() * WARNA_TULIP.length)];
+      const t = document.createElement("div");
+      t.className = "tulip";
+      t.style.left = (2 + Math.random() * 90) + "vw";
+      t.style.width = (36 + Math.random() * 16) + "px";
+      t.style.animationDelay = (i * 0.15) + "s";
+      t.innerHTML = tulipSVG(sisi, tengah);
+      // mekar bergantian, bukan serentak
+      t.querySelectorAll(".stem, .leaf, .head").forEach(p => {
+        const d = parseFloat(getComputedStyle(p).animationDelay) || 0;
+        p.style.animationDelay = (d + i * 0.15) + "s";
+      });
+      t.querySelector(".sway").style.animationDelay = (-Math.random() * 3) + "s";
+      kebun.appendChild(t);
+    }
+    // buang tulip paling lama kalau terlalu banyak
+    [...kebun.querySelectorAll(".tulip:not(.fade)")].slice(0, -TULIP_MAKS).forEach(x => {
+      x.classList.add("fade");
+      setTimeout(() => x.remove(), 800);
+    });
+  }
+
+  function beruangSenang() {
+    const b = $("bear");
+    b.classList.remove("wow");
+    void b.offsetWidth;
+    b.classList.add("wow");
+  }
+
   function playSong(n) {
     const on = n === 1 ? audio1 : audio2;
     const off = n === 1 ? audio2 : audio1;
@@ -196,6 +349,8 @@
     show(0, false);
     playSong(1);   // browser baru mengizinkan suara setelah ada ketukan
     hearts();
+    bloom(TULIP_PER_KLIK + 2);
+    beruangSenang();
   });
 
   $("nextBtn").addEventListener("click", () => {
@@ -207,6 +362,8 @@
       playSong(2);
     }
     hearts();
+    bloom(TULIP_PER_KLIK);
+    beruangSenang();
   });
 
   $("song1").addEventListener("click", () => playSong(1));
